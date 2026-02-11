@@ -14,10 +14,10 @@ Future<ResponseModel> loginWithGoogle(String username) async {
     body: jsonEncode({'email': username}),
   );
 
+  print('data: ${response.body}');
+
   final responseData = json.decode(response.body);
   
-  // FIX 1: Access 'result' directly (don't use 'data' if it's not in the JSON)
-  // FIX 2: Do NOT wrap it in brackets []
   final result = responseData['result']; 
 
   return ResponseModel(

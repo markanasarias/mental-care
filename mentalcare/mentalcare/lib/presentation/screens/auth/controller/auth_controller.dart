@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:google_sign_in/google_sign_in.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:mentalcare/core/services/local_storage.dart';
 import 'package:mentalcare/data/api/auth_api.dart';
 
@@ -9,26 +9,7 @@ class AuthController extends GetxController {
   final usernameController = TextEditingController();
   final passwordController = TextEditingController();
 
-  final GoogleSignIn _googleSignIn = GoogleSignIn.instance;
-
-  static const String _webClientId =
-      '227798202826-pi5dfsvkf1ed5893h2309m5fupt8ufr8.apps.googleusercontent.com';
-
-  @override
-  void onInit() {
-    super.onInit();
-    _initializeGoogleSignIn();
-  }
-
-  Future<void> _initializeGoogleSignIn() async {
-    try {
-      await _googleSignIn.initialize(
-        serverClientId: _webClientId, 
-      );
-    } catch (e) {
-      debugPrint('Google Sign-In init error: $e');
-    }
-  }
+  final FirebaseAuth _auth = FirebaseAuth.instance;
 
   void togglePasswordVisibility() {
     obscurePassword.value = !obscurePassword.value;
@@ -36,30 +17,34 @@ class AuthController extends GetxController {
 
   Future<void> loginWithGoogle() async {
     try {
-      final GoogleSignInAccount account = await _googleSignIn.authenticate();
+      // Use FirebaseAuth's new Google sign-in provider
+      final googleProvider = GoogleAuthProvider();
 
-      final String email = account.email;
-      final String? idToken = account.authentication.idToken;
+      // Sign in with Firebase directly
+      final UserCredential userCredential =
+          await _auth.signInWithProvider(googleProvider);
 
-      debugPrint('Google User Email: $email');
-      debugPrint('Google ID Token: $idToken');
+      final email = userCredential.user?.email;
+      if (email == null) throw "Failed to get email from Google";
 
+      debugPrint("Firebase Google Email: $email");
+
+      // Send email to backend
       final response = await AuthApi().loginWithGoogle(email);
 
-if (response.message == 'Login successful') {
-  // result is now a Map, so this works!
-  final token = response.result['token'];
-  final user = response.result['user'];
+      if (response.message == 'Login successful') {
+        final token = response.result['token'];
+        final user = response.result['user'];
 
-  final storage = LocalStorageService();
-  await storage.saveUserData(
-    token: token,
-    userId: user['id'],
-    email: user['email'],
-  );
-  
-  Get.offNamed('/home');
-}else {
+        final storage = LocalStorageService();
+        await storage.saveUserData(
+          token: token,
+          userId: user['id'],
+          email: user['email'],
+        );
+
+        Get.offNamed('/home');
+      } else {
         Get.snackbar('Login Failed', response.message);
       }
     } catch (e) {
@@ -68,6 +53,10 @@ if (response.message == 'Login successful') {
     }
   }
 
+  Future<void> logout() async {
+    await _auth.signOut();
+    Get.offAllNamed('/login');
+  }
 
   @override
   void onClose() {

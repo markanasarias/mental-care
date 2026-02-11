@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "752387858144",
+    "project_id": "mental-health-app-21a12",
+    "storage_bucket": "mental-health-app-21a12.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:752387858144:android:8ace4a2c5dfea3f72d3a85",
+        "android_client_info": {
+          "package_name": "com.example.mentalcare"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "752387858144-bqimvq730805uaseh156rvtq77pkfem2.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBzDFBqkBtWZ8KSsHvCLgVBN-Tsx-EeQ-k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "752387858144-bqimvq730805uaseh156rvtq77pkfem2.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

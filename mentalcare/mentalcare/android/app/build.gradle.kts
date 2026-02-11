@@ -6,47 +6,48 @@ plugins {
 
 android {
     namespace = "com.example.mentalcare"
-    compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    compileSdk = 36       // was 34
+
+    defaultConfig {
+        applicationId = "com.example.mentalcare"
+        minSdk = flutter.minSdkVersion
+        targetSdk = 36    // was 34
+        versionCode = 1
+        versionName = "1.0"
+        multiDexEnabled = true
+    }
 
     compileOptions {
-        // 1. Enable Core Library Desugaring
         isCoreLibraryDesugaringEnabled = true
-        
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
 
     kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_11.toString()
-    }
-
-    defaultConfig {
-        applicationId = "com.example.mentalcare"
-        // 2. Ensure minSdk is at least 21 for flutter_local_notifications
-        minSdk = flutter.minSdkVersion 
-        targetSdk = flutter.targetSdkVersion
-        versionCode = flutter.versionCode
-        versionName = flutter.versionName
-        
-        // 3. Recommended for desugaring on older devices
-        multiDexEnabled = true
+        jvmTarget = "11"
     }
 
     buildTypes {
+        debug {
+            isMinifyEnabled = false
+            isShrinkResources = false
+        }
         release {
-            signingConfig = signingConfigs.getByName("debug")
+            isMinifyEnabled = false
+            isShrinkResources = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
     }
 }
 
-flutter {
-    source = "../.."
-}
 
 dependencies {
     implementation("com.google.android.gms:play-services-auth:20.7.0")
-    
-    // 4. Add the Desugar JDK library (Latest stable version for 2026)
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }
+
+// This is the Kotlin DSL way to apply a plugin that is not in the plugin portal
+apply(plugin = "com.google.gms.google-services")
