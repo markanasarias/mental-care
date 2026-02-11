@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:mentalcare/core/services/local_storage.dart';
 import 'package:mentalcare/data/api/auth_api.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 class AuthController extends GetxController {
   var obscurePassword = true.obs;
@@ -15,14 +16,19 @@ class AuthController extends GetxController {
     obscurePassword.value = !obscurePassword.value;
   }
 
-  Future<void> loginWithGoogle() async {
+ Future<void> loginWithGoogle() async {
     try {
-      // Use FirebaseAuth's new Google sign-in provider
-      final googleProvider = GoogleAuthProvider();
+      UserCredential userCredential;
 
-      // Sign in with Firebase directly
-      final UserCredential userCredential =
-          await _auth.signInWithProvider(googleProvider);
+      if (kIsWeb) {
+        // On Web, use popup to avoid redirect issues
+        final GoogleAuthProvider googleProvider = GoogleAuthProvider();
+        userCredential = await _auth.signInWithPopup(googleProvider);
+      } else {
+        // On Mobile, use signInWithProvider (or GoogleSignIn plugin)
+        final GoogleAuthProvider googleProvider = GoogleAuthProvider();
+        userCredential = await _auth.signInWithProvider(googleProvider);
+      }
 
       final email = userCredential.user?.email;
       if (email == null) throw "Failed to get email from Google";
